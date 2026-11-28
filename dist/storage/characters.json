@@ -1,0 +1,41 @@
+[
+    {
+        "name": "Thorin Ironshield",
+        "class": "Warrior",
+        "max_health": 120,
+        "current_health": 120,
+        "armor": 15,
+        "attack_power": 18,
+        "description": "Defender",
+        "image_url": "https://example.com",
+        "local_image_path": "storage\\images\\thorin_ironshield.png",
+        "strategy": "MeleeAttackStrategy",
+        "abilities": []
+    },
+    {
+        "name": "Jaina Spellweaver",
+        "class": "Mage",
+        "max_health": 90,
+        "current_health": 90,
+        "armor": 6,
+        "attack_power": 22,
+        "description": "Pyromancer",
+        "image_url": "https://example.com",
+        "local_image_path": "storage\\images\\jaina_spellweaver.png",
+        "strategy": "PyroblastAttackStrategy",
+        "abilities": []
+    },
+    {
+        "name": "Pupa",
+        "class": "Warrior",
+        "max_health": 110,
+        "current_health": 110,
+        "armor": 12,
+        "attack_power": 23,
+        "description": "Custom GUI Hero1",
+        "image_url": "https://jmp.bluepupa/icon-big",
+        "local_image_path": "storage\\images\\pupa.png",
+        "strategy": "MeleeAttackStrategy",
+        "abilities": []
+    }
+]
