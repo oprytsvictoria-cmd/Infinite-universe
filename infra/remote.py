@@ -1,32 +1,67 @@
-import os, base64, urllib.request, json, random
+import urllib.request
+import json
+import random
 from typing import Dict, Any, List
 
+
 class GenshinHttpClient:
-    BASE_URL = "https://jmp.blue"
-    PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
-    def _fetch_json(self, ep: str) -> Any:
+    """HTTP client with automatic offline fallback for character data."""
+
+    BASE_URL = "https://genshin.jmp.blue"
+
+    def _fetch_json(self, endpoint: str) -> Any:
         try:
-            req = urllib.request.Request(f"{self.BASE_URL}/{ep}", headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=3) as r: return json.loads(r.read().decode("utf-8"))
-        except Exception: return self._fallback(ep)
-    def fetch_character_list(self) -> List[str]: return self._fetch_json("characters")
-    def fetch_character_details(self, cid: str) -> Dict[str, Any]: return self._fetch_json(f"characters/{cid.lower()}")
-    def download_and_cache_image(self, name: str, url: str, cache_dir: str = "storage/images") -> str:
-        os.makedirs(cache_dir, exist_ok=True)
-        path = os.path.join(cache_dir, f"{name.lower().replace(' ', '_')}.png")
-        if os.path.exists(path): return path
-        try:
-            if url and url.startswith("http") and "example.com" not in url:
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=3) as r, open(path, "wb") as f: f.write(r.read())
-                return path
-        except Exception: pass
-        with open(path, "wb") as f: f.write(base64.b64decode(self.PNG_B64))
-        return path
+            url = f"{self.BASE_URL}/{endpoint}"
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, timeout=3) as response:
+                return json.loads(response.read().decode('utf-8'))
+        except Exception:
+            return self._get_local_fallback(endpoint)
+
+    def fetch_character_list(self) -> List[str]:
+        return self._fetch_json("characters")
+
+    def fetch_character_details(self, char_id: str) -> Dict[str, Any]:
+        return self._fetch_json(f"characters/{char_id.lower()}")
+
     @staticmethod
     def generate_stats_by_rarity(rarity: int) -> Dict[str, int]:
-        return {"hp": random.randint(110, 160), "armor": random.randint(12, 20), "attack": random.randint(18, 26)} if rarity == 5 else {"hp": random.randint(80, 110), "armor": random.randint(6, 12), "attack": random.randint(10, 17)}
-    def _fallback(self, ep: str) -> Any:
-        if ep == "characters": return ["albedo", "diluc", "kaeya"]
-        n = ep.split("/")[-1].capitalize()
-        return {"name": n, "rarity": 5 if n in ["Albedo", "Diluc"] else 4, "weapon": "Sword", "description": f"Hero {n}", "skillTalents": [{"name": "Strike", "description": "Attack"}]}
+        if rarity == 5:
+            return {"hp": random.randint(110, 160), "armor": random.randint(12, 20), "attack": random.randint(18, 26)}
+        return {"hp": random.randint(80, 110), "armor": random.randint(6, 12), "attack": random.randint(10, 17)}
+
+    def _get_local_fallback(self, endpoint: str) -> Any:
+        if endpoint == "characters":
+            return ["albedo", "diluc", "kaeya"]
+
+        if "characters/albedo" in endpoint:
+            return {
+                "name": "Albedo",
+                "rarity": 5,
+                "weapon": "Sword",
+                "description": "Chief Alchemist of the Knights of Favonius.",
+                "skillTalents": [
+                    {"name": "Favonius Bladework", "description": "Perform up to 5 rapid strikes."},
+                    {"name": "Abiogenesis: Solar Isotoma", "description": "Deals AoE Geo damage."}
+                ]
+            }
+        elif "characters/diluc" in endpoint:
+            return {
+                "name": "Diluc",
+                "rarity": 5,
+                "weapon": "Claymore",
+                "description": "The uncrowned king of Mondstadt.",
+                "skillTalents": [
+                    {"name": "Searing Onslaught", "description": "Performs a forward slash dealing Pyro damage."}
+                ]
+            }
+        elif "characters/" in endpoint:
+            name = endpoint.split("/")[-1].capitalize()
+            return {
+                "name": name,
+                "rarity": 4,
+                "weapon": "Sword",
+                "description": f"Adventurer {name} synced from fallback catalog.",
+                "skillTalents": [{"name": "Basic Strike", "description": "Deals direct combat damage."}]
+            }
+        return {}
