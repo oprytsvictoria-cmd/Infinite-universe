@@ -1,0 +1,15 @@
+[
+    {
+        "player1": "Hero",
+        "player2": "Jaina Spellweaver",
+        "winner": "Hero",
+        "battle_log": [
+            "Start: Hero vs Jaina Spellweaver",
+            "[MELEE] Hero hits Jaina Spellweaver for 16!",
+            "[MAGIC] Jaina Spellweaver blasts Hero for 44 (recoil 14)!",
+            "[MELEE] Hero hits Jaina Spellweaver for 16!",
+            "[SHIELD] Jaina Spellweaver slams Hero for 19!",
+            "[MAGIC] Hero blasts Jaina Spellweaver for 44 (recoil 14)!"
+        ]
+    }
+]
